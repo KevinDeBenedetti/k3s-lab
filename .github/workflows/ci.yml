@@ -352,7 +352,7 @@ jobs:
       # like release-charts does for `helm dependency update`.
       - name: Install ansible-core and the pinned collections
         run: |
-          python3 -m pip install --quiet 'ansible-core==2.21.3'
+          python3 -m pip install --quiet 'ansible-core==2.22.1'
           for attempt in 1 2 3 4 5; do
             if ansible-galaxy collection install -r ansible/requirements.yml; then
               break
@@ -435,5 +435,5 @@ jobs:
       - name: Lint the roles and playbooks
         working-directory: ansible
         run: |
-          python3 -m pip install --quiet 'ansible-lint==26.8.0'
+          python3 -m pip install --quiet 'ansible-lint==26.11.1'
           ansible-lint .
