@@ -115,7 +115,7 @@ jobs:
           persist-credentials: false
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: v3.17.0
+          version: v4.3.2
       - name: Lint charts
         run: |
           found=0
@@ -158,7 +158,7 @@ jobs:
           persist-credentials: false
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: v3.17.0
+          version: v4.3.2
       - name: Template charts
         run: |
           rendered=0
@@ -204,7 +204,7 @@ jobs:
           persist-credentials: false
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: v3.17.0
+          version: v4.3.2
       - name: Install the Kyverno CLI the kyverno subchart ships
         run: |
           lock=charts/platform-security/Chart.lock
@@ -238,7 +238,7 @@ jobs:
       # judges each container, the rule of the require-pod-resources policy.
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: v3.17.0
+          version: v4.3.2
       - name: Check every rendered container has requests and a memory limit
         run: ./scripts/check-resource-limits.sh
 
@@ -271,7 +271,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: v3.17.0
+          version: v4.3.2
       - name: Verify that the rendered Traefik image matches the expected version
         run: ./scripts/check-traefik-image.sh
 
@@ -289,7 +289,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: v3.17.0
+          version: v4.3.2
       - name: Verify that every image pin reaches the rendered manifests
         run: ./scripts/check-rendered-images.sh
 
