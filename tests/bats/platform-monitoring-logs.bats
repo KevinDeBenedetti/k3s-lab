@@ -69,3 +69,70 @@ alloy_config() {
   [ "$(yq -r '.alloy.alloy.resources.requests.memory' "${CHART}/values.yaml")" != "null" ]
   [ "$(yq -r '.alloy.alloy.resources.limits.memory' "${CHART}/values.yaml")" != "null" ]
 }
+
+@test "the shipper, Loki and Grafana agree on the tenant" {
+  # With auth_enabled, Loki refuses a push or a query that carries no tenant
+  # (401 no org id): the shipper and the datasource must both send one, or
+  # neither may. The defaults ship a single-tenant Loki.
+  local auth datasource
+  auth="$(yq -r '.loki.loki.auth_enabled' "${CHART}/values.yaml")"
+  datasource="$(cat "${CHART}/templates/grafana-loki-datasource.yaml")"
+  # The attribute, not the word: a comment may name it.
+  run bash -c "yq -r '.alloy.alloy.configMap.content' '${CHART}/values.yaml' | grep -cE '^[[:space:]]*tenant_id[[:space:]]*='"
+  if [ "$auth" = "true" ]; then
+    [ "$output" -ge 1 ]
+    [[ "$datasource" == *'X-Scope-OrgID'* ]]
+  else
+    [ "$auth" = "false" ]
+    [ "$output" = "0" ]
+    [[ "$datasource" != *'X-Scope-OrgID'* ]]
+  fi
+}
+
+@test "Loki defaults to a single tenant" {
+  # The common single-node choice. A cluster that turns multi-tenancy on sets
+  # a tenant in the shipper and the datasource too (test above).
+  [ "$(yq -r '.loki.loki.auth_enabled' "${CHART}/values.yaml")" = "false" ]
+}
+
+# scripts/check-alloy-config.sh hands the config string to `alloy validate`.
+# These tests replace Alloy with a stub (ALLOY_BIN): the real parse runs in CI.
+
+stub_alloy() {
+  # Records its arguments and a copy of the file it was asked to validate,
+  # then exits with STUB_EXIT.
+  local stub="${BATS_TEST_TMPDIR}/alloy"
+  cat >"$stub" <<STUB
+#!/usr/bin/env bash
+printf '%s\n' "\$@" >"${BATS_TEST_TMPDIR}/args"
+cp "\${@: -1}" "${BATS_TEST_TMPDIR}/validated.alloy"
+exit \${STUB_EXIT:-0}
+STUB
+  chmod +x "$stub"
+  echo "$stub"
+}
+
+@test "check-alloy-config validates the chart's alloy config, verbatim" {
+  ALLOY_BIN="$(stub_alloy)" run "${REPO_ROOT}/scripts/check-alloy-config.sh"
+  [ "$status" -eq 0 ]
+  [ "$(head -1 "${BATS_TEST_TMPDIR}/args")" = "validate" ]
+  alloy_config >"${BATS_TEST_TMPDIR}/expected.alloy"
+  cmp "${BATS_TEST_TMPDIR}/expected.alloy" "${BATS_TEST_TMPDIR}/validated.alloy"
+}
+
+@test "check-alloy-config fails when alloy rejects the config" {
+  STUB_EXIT=1 ALLOY_BIN="$(stub_alloy)" run "${REPO_ROOT}/scripts/check-alloy-config.sh"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'does not validate'* ]]
+}
+
+@test "check-alloy-config fails when the chart has no alloy config" {
+  # An empty string would validate as an empty pipeline.
+  local chart="${BATS_TEST_TMPDIR}/chart"
+  mkdir -p "$chart"
+  echo 'alloy: {}' >"${chart}/values.yaml"
+  CHART_DIR="$chart" ALLOY_BIN="$(stub_alloy)" run "${REPO_ROOT}/scripts/check-alloy-config.sh"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'no alloy.alloy.configMap.content'* ]]
+  [ ! -e "${BATS_TEST_TMPDIR}/args" ]
+}

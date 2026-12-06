@@ -53,7 +53,11 @@ loki:
   fullnameOverride: loki
   deploymentMode: SingleBinary
   loki:
-    auth_enabled: true
+    # Single tenant: nothing in this chart sends one (no tenant_id in the Alloy
+    # push, no X-Scope-OrgID header on the Grafana datasource), and Loki
+    # refuses a push or query without one when auth is on. A cluster that
+    # turns this on sets a tenant in both.
+    auth_enabled: false
     commonConfig:
       replication_factor: 1
     storage:
@@ -325,8 +329,8 @@ alloy:
         // the pod's search domain resolves this wherever the chart is
         // installed. A fully-qualified name would hardcode the namespace (the
         // promtail client did until 2026-08-04, and could not reach Loki under
-        // the platform-deployment umbrella). No tenant_id, as Promtail's
-        // client had none.
+        // the platform-deployment umbrella). No tenant: Loki runs single
+        // tenant (loki.loki.auth_enabled in the chart values).
         loki.write "loki" {
           endpoint {
             url = "http://loki:3100/loki/api/v1/push"
