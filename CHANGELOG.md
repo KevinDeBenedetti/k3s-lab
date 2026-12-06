@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.1](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.0...v0.27.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **deps:** update helm release vault to v0.35.0 ([6c93a5d](https://github.com/KevinDeBenedetti/k3s-lab/commit/6c93a5de57dccf9d02f0e737f8712a4991bd14f4))
+* **platform-monitoring:** default Loki to a single tenant and validate the Alloy config ([a14bda2](https://github.com/KevinDeBenedetti/k3s-lab/commit/a14bda2e8900d57a82f1d97827ef4d3fa9a60586)), closes [#161](https://github.com/KevinDeBenedetti/k3s-lab/issues/161) [#162](https://github.com/KevinDeBenedetti/k3s-lab/issues/162)
+
 ## [0.27.0](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.26.0...v0.27.0) (2026-11-25)
 
 
