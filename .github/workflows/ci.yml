@@ -10,6 +10,7 @@
 #   security    — Gitleaks secret scanning
 #   helm-lint / helm-template — Helm chart lint and render dry-run (inline)
 #   kyverno-policies — Kyverno CLI (subchart's version) against the policy fixtures
+#   alloy-config — `alloy validate` (subchart's version) on platform-monitoring's pipeline
 #   resource-limits — Every rendered container has requests and a memory limit
 #   ansible     — Playbook syntax-check + ansible-lint (both blocking)
 #
@@ -228,6 +229,26 @@ jobs:
         env:
           KYVERNO_REQUIRED: "1"   # a missing CLI fails instead of skipping
         run: bats tests/bats/kyverno-policies.bats
+
+  # ─── Alloy configuration: parsed, not just rendered ───────────────────────
+  # The log shipper's pipeline is one string in platform-monitoring's
+  # values.yaml: check-yaml sees a string and helm-template renders it
+  # verbatim, so a syntax error or a misspelt component only shows up when the
+  # DaemonSet crash-loops (#162). `alloy validate`, from the release the alloy
+  # subchart ships (Chart.lock), fails on it here.
+  alloy-config:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v3.17.0
+      - name: Validate the Alloy configuration of platform-monitoring
+        run: ./scripts/check-alloy-config.sh
 
   # ─── Resource limits check ────────────────────────────────────────────────
   resource-limits:

@@ -31,7 +31,13 @@ which is why it is stated here rather than left to be discovered.
 **Loki runs in `SingleBinary` mode**: `backend`, `read` and `write` are scaled to
 zero, the gateway and both caches are disabled. It is one pod with an 8Gi PVC and
 a filesystem object store — not a scalable deployment, and not intended to be.
-`auth_enabled: true` means queries must carry a tenant header.
+It runs **single tenant** (`loki.loki.auth_enabled: false`): neither Alloy nor
+the Grafana datasource sends a tenant. A cluster that turns multi-tenancy on
+must set one in both — `tenant_id` in the `loki.write` block of
+`alloy.alloy.configMap.content`, and an `X-Scope-OrgID` header on a Grafana
+Loki datasource of its own (this chart's sets none) — or Loki refuses every
+push and query (`401 no org id`). Logs already stored under a tenant of your
+own do not show with auth off.
 
 **Alloy ships the pod logs** to `http://loki:3100`: a DaemonSet (`alloy`)
 tailing the kubelet's files under `/var/log/pods` on every node. Its pipeline in
@@ -45,6 +51,12 @@ The chart trims Alloy to that one job: no PodLogs CRD, no config-reloader
 sidecar (a config change rolls the DaemonSet instead), no Service, no usage
 report, and a ServiceAccount that can only read pods, where the upstream
 default reads every Secret and ConfigMap of the cluster.
+
+`helm template` renders that pipeline verbatim, so CI parses it on its own:
+`scripts/check-alloy-config.sh` runs `alloy validate` from the Alloy release
+the locked subchart ships, which fails on a syntax error, a misspelt component
+or an unknown property. Run it after editing the pipeline; it does not prove
+that logs reach Loki.
 
 ### Upgrading from a release that shipped Promtail
 

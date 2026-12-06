@@ -197,9 +197,11 @@ Common causes:
 - Permission to read `/var/log/pods/`: check the DaemonSet's `pods` hostPath
   mount, and that the container still runs as root (the kubelet writes the
   files `0640 root:root`).
-- Loki refuses the push (`401`, `no org id`): with `loki.loki.auth_enabled:
-  true` the client must send a tenant. Set `tenant_id` in the `loki.write`
-  block of the config, or turn `auth_enabled` off.
+- Loki refuses the push (`401`, `no org id`): `loki.loki.auth_enabled` was
+  turned on (the chart defaults it to `false`), so every client must send a
+  tenant. Set `tenant_id` in the `loki.write` block of the config and an
+  `X-Scope-OrgID` header on the Grafana Loki datasource, or turn
+  `auth_enabled` back off.
 
 ---
 
