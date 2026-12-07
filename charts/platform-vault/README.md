@@ -6,7 +6,7 @@ TLS-enabled, Raft-backed** server for a single node.
 | | |
 |---|---|
 | Subchart | `vault` [`0.35.0`](https://helm.releases.hashicorp.com) |
-| Vault image | `hashicorp/vault:1.21.4` (pinned in `values.yaml`) |
+| Vault image | `hashicorp/vault:2.2.2` (pinned in `values.yaml`) |
 | Namespace (convention) | `vault` — set at install time; this chart neither creates nor enforces it |
 | Per-cluster overrides | `<your-repo>/platform/vault/values.yaml` |
 
@@ -80,7 +80,7 @@ All values are passed to the subchart under the `vault:` key.
 
 | Key | Default | Note |
 |---|---|---|
-| `vault.server.image.tag` | `1.21.4` | pinned |
+| `vault.server.image.tag` | `2.2.2` | pinned |
 | `vault.server.ha.enabled` | `false` | single node |
 | `vault.server.standalone.enabled` | `true` | Raft + TLS listener, inline config |
 | `vault.server.dataStorage` | `5Gi`, `local-path` | Raft data |

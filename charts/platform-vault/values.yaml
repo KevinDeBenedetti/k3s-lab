@@ -13,7 +13,7 @@ vault:
       #
       # scripts/check-rendered-images.sh asserts this pin reaches the render, so
       # it cannot go decorative. It does NOT compare against a cluster.
-      tag: "1.21.4"
+      tag: "2.2.2"
       pullPolicy: IfNotPresent
     # Standalone default: a single-node `helm install` of the umbrella wants
     # `file` storage. For `raft` storage set `ha.enabled: true` in your values —
