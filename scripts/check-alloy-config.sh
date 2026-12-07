@@ -30,6 +30,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # shellcheck source=../lib/log.sh
 source "$REPO_ROOT/lib/log.sh"
+# shellcheck source=../lib/chart-deps.sh
+source "$REPO_ROOT/lib/chart-deps.sh"
 
 CHART_DIR="${CHART_DIR:-$REPO_ROOT/charts/platform-monitoring}"
 
@@ -39,8 +41,14 @@ case "${1:-}" in
   *) log_error "Unknown option: $1"; exit 2 ;;
 esac
 
-WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/alloy-config-check.XXXXXX")"
-trap 'rm -rf "$WORK_DIR"' EXIT
+# A throwaway Helm repository config and cache, which also holds the config
+# and the Alloy download, removed on exit (chart_deps_isolate owns the EXIT
+# trap). Without it, `helm show chart --repo` below checks the chart against
+# every repository of the caller's own Helm and fails on one whose index was
+# never fetched ("no cached repo found"): it did on a workstation, while CI,
+# with no repository configured, passed.
+chart_deps_isolate alloy-config-check
+WORK_DIR="$CHART_DEPS_HOME"
 
 # ─── Extract ────────────────────────────────────────────────────────────────
 CONFIG="$WORK_DIR/config.alloy"

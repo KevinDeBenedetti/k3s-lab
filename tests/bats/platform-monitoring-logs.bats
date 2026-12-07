@@ -96,7 +96,8 @@ alloy_config() {
 }
 
 # scripts/check-alloy-config.sh hands the config string to `alloy validate`.
-# These tests replace Alloy with a stub (ALLOY_BIN): the real parse runs in CI.
+# These tests replace Alloy with a stub (ALLOY_BIN), or stop before its
+# download with a fake curl: the real parse runs in CI.
 
 stub_alloy() {
   # Records its arguments and a copy of the file it was asked to validate,
@@ -135,4 +136,42 @@ STUB
   [ "$status" -ne 0 ]
   [[ "$output" == *'no alloy.alloy.configMap.content'* ]]
   [ ! -e "${BATS_TEST_TMPDIR}/args" ]
+}
+
+@test "check-alloy-config looks the Alloy version up whatever the caller's Helm repositories" {
+  # `helm show chart --repo` checks the chart against every repository of the
+  # caller's Helm configuration and fails on one whose index was never fetched
+  # ("no cached repo found"): the check failed that way on a workstation, while
+  # CI, with no repository configured, passed. The caller here is that
+  # workstation: one never-fetched repository, in Helm's default places. The
+  # fake helm finds it the way Helm does and fails the same way; the fake curl
+  # is offline, so the run stops right after the lookup.
+  local bin="${BATS_TEST_TMPDIR}/bin" caller="${BATS_TEST_TMPDIR}/caller-helm" tmp="${BATS_TEST_TMPDIR}/tmp"
+  mkdir -p "$bin" "${caller}/config" "${caller}/cache" "$tmp"
+  printf 'repositories:\n- name: never-fetched\n  url: https://charts.example.com\n' >"${caller}/config/repositories.yaml"
+  cat >"${bin}/helm" <<'FAKE'
+#!/usr/bin/env bash
+# Where `helm env` puts them when HELM_REPOSITORY_* are unset. With neither
+# set, it fails here rather than read as no repository at all.
+config="${HELM_REPOSITORY_CONFIG:-${HELM_CONFIG_HOME:?}/repositories.yaml}"
+cache="${HELM_REPOSITORY_CACHE:-${HELM_CACHE_HOME:?}/repository}"
+for name in $(yq -r '.repositories[].name' "$config" 2>/dev/null); do
+  if [ ! -f "${cache}/${name}-index.yaml" ]; then
+    echo "Error: no cached repo found. (try 'helm repo update'): open ${cache}/${name}-index.yaml: no such file or directory" >&2
+    exit 1
+  fi
+done
+echo 'appVersion: v9.9.9'
+FAKE
+  printf '#!/usr/bin/env bash\nexit 7\n' >"${bin}/curl"
+  chmod +x "${bin}/helm" "${bin}/curl"
+  # Nothing comes in from the developer's own shell: no ALLOY_BIN to skip the
+  # lookup, no HELM_REPOSITORY_* to stand in for the caller's repositories.
+  run env -u ALLOY_BIN -u HELM_REPOSITORY_CONFIG -u HELM_REPOSITORY_CACHE \
+    HELM_CONFIG_HOME="${caller}/config" HELM_CACHE_HOME="${caller}/cache" TMPDIR="$tmp" PATH="${bin}:${PATH}" \
+    "${REPO_ROOT}/scripts/check-alloy-config.sh"
+  [[ "$output" != *'no cached repo found'* ]]
+  [[ "$output" == *'ships v9.9.9'* ]]
+  # Its work directory, which a real run fills with the Alloy download, is gone.
+  [ -z "$(ls -A "$tmp")" ]
 }
