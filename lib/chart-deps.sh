@@ -18,6 +18,7 @@
 #   chart_name <Chart.yaml>       → the chart's own name
 #   chart_deps_isolate <name>     → point helm at a throwaway repository config,
 #                                   removed on exit; call it once, before chart_deps_build
+#                                   or a `helm show chart --repo` lookup (check-alloy-config.sh)
 #   chart_deps_build <chart-dir>  → register its http(s) repositories, then
 #                                   `helm dependency build` (the checks that render
 #                                   a chart with its subcharts: check-resource-limits.sh,
@@ -66,9 +67,15 @@ chart_name() {
 
 # chart_deps_isolate NAME — give helm a throwaway repository config and cache,
 # so that chart_deps_build's `helm repo add` never reaches the caller's own
-# `helm repo list`. Creates "$TMPDIR/NAME.XXXXXX", exports
-# HELM_REPOSITORY_CONFIG / HELM_REPOSITORY_CACHE into it, sets CHART_DEPS_HOME
-# to it, and removes it on exit.
+# `helm repo list`, and the caller's repositories never reach a lookup:
+# `helm show chart --repo` checks the chart against every configured
+# repository and fails on one whose index was never fetched ("no cached repo
+# found"), which is why check-alloy-config.sh calls it with no chart_deps_build.
+# Creates "$TMPDIR/NAME.XXXXXX", exports HELM_REPOSITORY_CONFIG /
+# HELM_REPOSITORY_CACHE into it, sets CHART_DEPS_HOME to it (a caller may keep
+# its own files there), and removes it on exit. The rest of helm's state stays
+# the caller's: on Helm v4, such a lookup writes its chart under the caller's
+# HELM_CACHE_HOME.
 #
 # It owns the script's EXIT trap: a second `trap … EXIT` would replace this one
 # and leave the directory behind, so a caller that needs more cleanup adds it
