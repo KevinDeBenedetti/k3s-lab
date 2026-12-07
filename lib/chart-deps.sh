@@ -5,7 +5,9 @@
 #   scripts/check-umbrella-pins.sh    — do the pins match the subcharts in the repo?
 #   scripts/check-umbrella-render.sh  — did every subchart actually contribute?
 # and, through chart_deps_build, for the checks that render a chart with its
-# subcharts vendored (that one runs helm).
+# subcharts vendored (that one runs helm). chart_deps_isolate gives each check
+# that runs helm a throwaway Helm repository config and cache, and a work
+# directory, removed on exit.
 #
 # platform-deployment pins its 7 subcharts, and those pins are what a consumer
 # resolves. release-please bumps them together with the charts (one shared
@@ -16,8 +18,8 @@
 #   chart_oci_deps <Chart.yaml>   → the same, restricted to oci:// repositories
 #   chart_dep_names <Chart.yaml>  → just the names
 #   chart_name <Chart.yaml>       → the chart's own name
-#   chart_deps_isolate <name>     → point helm at a throwaway repository config,
-#                                   removed on exit; call it once, before chart_deps_build
+#   chart_deps_isolate <name>     → point helm at a throwaway repository config and
+#                                   cache, removed on exit; call it once, before chart_deps_build
 #                                   or a `helm show chart --repo` lookup (check-alloy-config.sh)
 #   chart_deps_build <chart-dir>  → register its http(s) repositories, then
 #                                   `helm dependency build` (the checks that render
@@ -71,11 +73,13 @@ chart_name() {
 # `helm show chart --repo` checks the chart against every configured
 # repository and fails on one whose index was never fetched ("no cached repo
 # found"), which is why check-alloy-config.sh calls it with no chart_deps_build.
-# Creates "$TMPDIR/NAME.XXXXXX", exports HELM_REPOSITORY_CONFIG /
-# HELM_REPOSITORY_CACHE into it, sets CHART_DEPS_HOME to it (a caller may keep
-# its own files there), and removes it on exit. The rest of helm's state stays
-# the caller's: on Helm v4, such a lookup writes its chart under the caller's
-# HELM_CACHE_HOME.
+# Creates "$TMPDIR/NAME.XXXXXX", points HELM_REPOSITORY_CONFIG and helm's
+# caches (HELM_CACHE_HOME, HELM_REPOSITORY_CACHE, HELM_CONTENT_CACHE) into it,
+# sets CHART_DEPS_HOME to it (a caller may keep its own files there), and
+# removes it on exit. A lookup needs the caches too: it writes a temporary index
+# under HELM_CACHE_HOME and, on Helm v4, keeps the chart in HELM_CONTENT_CACHE,
+# so the caller's failed it when read-only. Helm's config and data homes
+# (registry logins, plugins) stay the caller's.
 #
 # It owns the script's EXIT trap: a second `trap … EXIT` would replace this one
 # and leave the directory behind, so a caller that needs more cleanup adds it
@@ -85,11 +89,19 @@ chart_name() {
 # Explicit template: BSD mktemp (macOS) ignores TMPDIR for the bare `-d` form
 # and goes through confstr instead, which GNU mktemp does not.
 chart_deps_isolate() {
-  CHART_DEPS_HOME="$(mktemp -d "${TMPDIR:-/tmp}/$1.XXXXXX")" || return
+  # An absolute path: a relative one would follow a later cd, and bash 3.2's %q
+  # leaves a leading ~ bare, for the trap to expand to $HOME.
+  local base="${TMPDIR:-/tmp}"
+  [[ "$base" == /* ]] || base="$PWD/$base"
+  CHART_DEPS_HOME="$(mktemp -d "$base/$1.XXXXXX")" || return
+  # The path goes in now, quoted by %q: pasted between single quotes, a quote in
+  # TMPDIR made the trap remove other paths.
   # shellcheck disable=SC2064 # expanded now on purpose: the path is fixed
-  trap "rm -rf '$CHART_DEPS_HOME'" EXIT
+  trap "rm -rf -- $(printf '%q' "$CHART_DEPS_HOME")" EXIT
   export HELM_REPOSITORY_CONFIG="$CHART_DEPS_HOME/repositories.yaml"
-  export HELM_REPOSITORY_CACHE="$CHART_DEPS_HOME/cache"
+  export HELM_CACHE_HOME="$CHART_DEPS_HOME/cache"
+  export HELM_REPOSITORY_CACHE="$HELM_CACHE_HOME"
+  export HELM_CONTENT_CACHE="$HELM_CACHE_HOME/content"
 }
 
 # chart_deps_build CHART_DIR — vendor the chart's dependencies at the versions

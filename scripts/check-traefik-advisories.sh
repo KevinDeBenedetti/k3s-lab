@@ -54,7 +54,7 @@ SOURCE_FILE=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --file) SOURCE_FILE="$2"; shift 2 ;;
-    -h|--help) sed -n '3,35p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) awk 'NR > 1 { if (/^# ={10,}/) { if (++rule == 2) exit; next } sub(/^# ?/, ""); print }' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) log_error "Unknown option: $1"; exit 2 ;;
   esac
 done
