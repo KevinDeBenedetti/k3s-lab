@@ -47,7 +47,7 @@ while [ "$#" -gt 0 ]; do
   case "$1" in
     --no-update) UPDATE_DEPS=0; shift ;;
     --) shift; HELM_ARGS=("$@"); break ;;
-    -h|--help) sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) awk 'NR > 1 { if (/^# ={10,}/) { if (++rule == 2) exit; next } sub(/^# ?/, ""); print }' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) log_error "Unknown option: $1"; exit 2 ;;
   esac
 done

@@ -321,6 +321,91 @@ YAML
   [ ! -e "$output" ]
 }
 
+@test "chart_deps_isolate keeps helm's caches in its directory, off the caller's" {
+  # `helm show chart --repo` writes a temporary index under HELM_CACHE_HOME and,
+  # on Helm v4, keeps the chart in HELM_CONTENT_CACHE. Left to the caller's, a
+  # read-only cache home failed the lookup and a writable one kept the chart.
+  # The fake writes where Helm does, and prints the paths it wrote.
+  local tmp="${BATS_TEST_TMPDIR}/tmp" caller="${BATS_TEST_TMPDIR}/caller"
+  mkdir -p "$tmp" "${caller}/cache" "${caller}/content"
+  cat >"${BATS_TEST_TMPDIR}/helm" <<'FAKE'
+#!/usr/bin/env bash
+set -e
+index="${HELM_CACHE_HOME:?}/repository/lookup-index.yaml"
+chart="${HELM_CONTENT_CACHE:-$HELM_CACHE_HOME/content}/lookup.chart"
+mkdir -p "$(dirname "$index")" "$(dirname "$chart")"
+: >"$index"
+: >"$chart"
+printf '%s\n' "$index" "$chart"
+FAKE
+  chmod +x "${BATS_TEST_TMPDIR}/helm"
+  local lookup="
+    set -e
+    source '${REPO_ROOT}/lib/chart-deps.sh'
+    chart_deps_isolate demo-check
+    \"\$HELM\" show chart demo --repo https://charts.example.test
+  "
+  # A caller on Helm's defaults, as in CI: no HELM_* to inherit, so the caches
+  # reach helm only if the lib exports them (the fake writes nowhere otherwise).
+  run env -u HELM_CACHE_HOME -u HELM_CONTENT_CACHE \
+    HELM="${BATS_TEST_TMPDIR}/helm" TMPDIR="$tmp" bash -c "$lookup"
+  [ "$status" -eq 0 ]
+  [[ "${lines[0]}" == "${tmp}/demo-check."* ]]
+  [[ "${lines[1]}" == "${tmp}/demo-check."* ]]
+  [ -z "$(ls -A "$tmp")" ]
+  # A caller whose caches are set elsewhere: they stay untouched.
+  run env HELM_CACHE_HOME="${caller}/cache" HELM_CONTENT_CACHE="${caller}/content" \
+    HELM="${BATS_TEST_TMPDIR}/helm" TMPDIR="$tmp" bash -c "$lookup"
+  [ "$status" -eq 0 ]
+  [[ "${lines[0]}" == "${tmp}/demo-check."* ]]
+  [[ "${lines[1]}" == "${tmp}/demo-check."* ]]
+  [ -z "$(ls -A "$tmp")" ]
+  [ -z "$(ls -A "${caller}/cache")" ]
+  [ -z "$(ls -A "${caller}/content")" ]
+}
+
+@test "chart_deps_isolate removes its directory, and nothing else, whatever TMPDIR holds" {
+  # The trap is written once, with the path in it. Pasted between single
+  # quotes, a TMPDIR holding quotes broke it: under "…/it's here's" it removed
+  # "…/its" and a relative "heres/…" instead, and left the directory behind.
+  # Between double quotes, a '"' breaks it the same way. Both kinds are here,
+  # in pairs, so a broken trap removes a wrong path rather than failing to
+  # parse; one that fails to parse prints its error, and only the path may be
+  # printed. The run starts in this test's own directory, so a relative path
+  # stays in it.
+  local tmp="${BATS_TEST_TMPDIR}/it's \"here\"'s"
+  mkdir -p "$tmp" "${BATS_TEST_TMPDIR}/its"
+  run env TMPDIR="$tmp" bash -c "
+    cd '${BATS_TEST_TMPDIR}'
+    source '${REPO_ROOT}/lib/chart-deps.sh'
+    chart_deps_isolate demo-check
+    echo \"\$CHART_DEPS_HOME\"
+  "
+  [ "$status" -eq 0 ]
+  [ "${#lines[@]}" -eq 1 ]
+  [[ "${lines[0]}" == "${tmp}/demo-check."* ]]
+  [ ! -e "${lines[0]}" ]
+  [ -d "${BATS_TEST_TMPDIR}/its" ]
+}
+
+@test "chart_deps_isolate makes its directory absolute under a relative TMPDIR" {
+  # A relative path follows the script's working directory: after a cd, the
+  # trap and helm would look in the wrong place. And bash 3.2's %q leaves a
+  # leading ~ bare, for the trap to expand to $HOME.
+  local work="${BATS_TEST_TMPDIR}/work"
+  mkdir -p "${work}/rel"
+  run env TMPDIR=rel bash -c "
+    cd '${work}'
+    source '${REPO_ROOT}/lib/chart-deps.sh'
+    chart_deps_isolate demo-check
+    echo \"\$CHART_DEPS_HOME\"
+    cd '${BATS_TEST_TMPDIR}'
+  "
+  [ "$status" -eq 0 ]
+  [[ "${lines[0]}" == "${work}/rel/demo-check."* ]]
+  [ -z "$(ls -A "${work}/rel")" ]
+}
+
 @test "chart_deps_isolate fails, and changes nothing, when it cannot create its directory" {
   # A TMPDIR that does not exist: mktemp fails. The caller's config must stay
   # in place rather than point into a directory that was never created.

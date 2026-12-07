@@ -37,7 +37,7 @@ CHART_DIR="${CHART_DIR:-$REPO_ROOT/charts/platform-monitoring}"
 
 case "${1:-}" in
   "") ;;
-  -h|--help) sed -n '2,24p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h|--help) awk 'NR > 1 { if (/^# ={10,}/) { if (++rule == 2) exit; next } sub(/^# ?/, ""); print }' "${BASH_SOURCE[0]}"; exit 0 ;;
   *) log_error "Unknown option: $1"; exit 2 ;;
 esac
 
