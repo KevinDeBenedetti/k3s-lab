@@ -21,7 +21,10 @@ k3s ships with Traefik by default, but this repo **disables the built-in Traefik
 ## Helm install
 
 Traefik is installed from the `platform-traefik` wrapper chart, which pins the
-upstream `traefik` subchart (and so the proxy version) in its `Chart.yaml`:
+upstream `traefik` subchart in its `Chart.yaml`. The proxy version is that
+subchart's, unless the chart's `values.yaml` sets `traefik.image.tag` to get
+ahead of an advisory upstream has not shipped yet (the chart's `README.md`
+says when and why):
 
 ```bash
 helm upgrade --install traefik oci://ghcr.io/kevindebenedetti/charts/platform-traefik \

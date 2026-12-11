@@ -42,6 +42,16 @@ traefik:
   # GHSA-42x2-976f-ph52, GHSA-9657-c2gv-wjpj). 42.4.3 was published the same
   # day, so still no pin. If one has to come back, set `image.tag` here —
   # never `versionOverride`, see README.md.
+  #
+  # PIN RE-ADDED 2026-12-11 — 4 high advisories published 2026-12-09 and
+  # 2026-12-11 against <= v3.7.20, all patched in v3.7.21
+  # (GHSA-m3gr-xf9r-m4pm, GHSA-h422-c34x-hh7w, GHSA-mr26-95m4-7g93,
+  # GHSA-wggr-xpvg-397w). No 42.x subchart ships v3.7.21 (42.4.3, the latest,
+  # ships v3.7.20); 43.x moves to v3.8 and is a major, left for its own bump.
+  # A patch above the subchart's proxy-max-version (v3.7.20) only warns.
+  # Drop the pin at the first subchart bump whose appVersion catches up.
+  image:
+    tag: v3.7.21
 
   ingressRoute:
     dashboard:
