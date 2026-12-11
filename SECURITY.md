@@ -54,8 +54,12 @@ question: it depends on which published chart that cluster pins, which this
 repository cannot see and which can lag it by any number of releases. Answering
 it is the job of the repository that deploys the cluster.
 
-Renovate (`renovate.json`, run by `.github/workflows/renovate.yml`) keeps the
-versions this repository pins moving: every Monday, it proposes each new
-release once it is three days old. It is not an advisory watch: the OSV
+Renovate (`renovate.json`, run from
+[`KevinDeBenedetti/renovate-config`](https://github.com/KevinDeBenedetti/renovate-config),
+whose `global.json` lists this repository) keeps the versions this repository
+pins moving: every Monday, it proposes each new release once it is three days
+old, and those of `KevinDeBenedetti/github-workflows` without the three-day
+wait. Dependabot's security updates stay on in the repository settings. It is
+not an advisory watch: the OSV
 vulnerability data it reads covers only the Python tools of the CI here, not
 the charts or their images.
