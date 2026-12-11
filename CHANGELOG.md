@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.3](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.2...v0.27.3) (2026-12-11)
+
+
+### Bug Fixes
+
+* **platform-traefik:** pin the proxy to v3.7.21 for four advisories ([81672ae](https://github.com/KevinDeBenedetti/k3s-lab/commit/81672aed86b6707cf46ad9628ad0d79956c425df)), closes [#180](https://github.com/KevinDeBenedetti/k3s-lab/issues/180)
+
 ## [0.27.2](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.1...v0.27.2) (2026-12-11)
 
 
