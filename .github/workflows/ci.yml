@@ -23,17 +23,19 @@
 # commit. The SHAs chosen were the exact commits `@main` and `@v5`/`@v2` already
 # resolved to, so pinning changed nothing about what executes.
 #
-# They are re-resolved automatically, and both bots rewrite the SHA *and* the
-# trailing `# vX.Y.Z` comment, which is why that comment format is load-bearing
-# — keep it when editing a pin by hand:
-#   - the actions, by Renovate (renovate.json, weekly: minor and patch bumps
+# They are re-resolved automatically by Renovate, which rewrites the SHA *and*
+# the trailing `# vX.Y.Z` comment together. That comment format is
+# load-bearing: Renovate reads a SHA pin's version from it and skips a pin
+# without one, so keep it when editing a pin by hand:
+#   - the actions (renovate.json, weekly: minor and patch bumps
 #     grouped into one PR, a major in its own). It also moves the `version:`
 #     of setup-helm and the pip pins of the ansible job, in PRs of their own.
 #     .github/dependabot.yml did the actions from 2026-08-06, the day these
 #     SHAs were pinned, until 2026-11-23;
-#   - the github-workflows pins, by its propagate-release job, with each of its
-#     releases. It reads the comment to know which release a SHA is: a pin
-#     without one is never moved.
+#   - the github-workflows pins too, with no 3-day soak (the shared preset
+#     exempts github-workflows' releases), in the preset's weekly groups
+#     rather than the `actions` one: that rule matches the depType `action`,
+#     and Renovate gives a reusable workflow the depType `workflow`.
 # =============================================================================
 name: CI
 
