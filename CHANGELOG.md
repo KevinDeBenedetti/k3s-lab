@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.2](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.1...v0.27.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** update hashicorp/vault docker tag to v2 ([43778d5](https://github.com/KevinDeBenedetti/k3s-lab/commit/43778d553e0195ceb4ede1c314f26188929699c1))
+
 ## [0.27.1](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.0...v0.27.1) (2026-12-06)
 
 
