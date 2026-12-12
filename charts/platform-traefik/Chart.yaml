@@ -5,5 +5,5 @@ version: 0.27.3
 type: application
 dependencies:
   - name: traefik
-    version: 42.4.3
+    version: 43.1.0
     repository: https://traefik.github.io/charts
