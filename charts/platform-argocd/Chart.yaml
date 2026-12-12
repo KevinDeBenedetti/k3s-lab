@@ -5,5 +5,5 @@ version: 0.27.3
 type: application
 dependencies:
   - name: argo-cd
-    version: 9.5.17
+    version: 9.7.1
     repository: https://argoproj.github.io/argo-helm

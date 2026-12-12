@@ -5,5 +5,5 @@ version: 0.27.3
 type: application
 dependencies:
   - name: cert-manager
-    version: v1.20.3
+    version: v1.21.3
     repository: https://charts.jetstack.io

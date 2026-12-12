@@ -43,7 +43,7 @@ repo = "https://github.com/shellcheck-py/shellcheck-py"
 # loose: the default (semver-coerced) drops the 4th number, so v0.10.0.2 would
 # not count as newer than v0.10.0.1.
 # renovate: datasource=github-tags depName=shellcheck-py/shellcheck-py versioning=loose
-rev = "v0.10.0.1"
+rev = "v0.11.0.1"
 hooks = [
   { id = "shellcheck", args = ["--severity=warning", "--shell=bash"], files = "\\.sh$" },
 ]
@@ -52,7 +52,7 @@ hooks = [
 [[repos]]
 repo = "https://github.com/rhysd/actionlint"
 # renovate: datasource=github-tags depName=rhysd/actionlint
-rev = "v1.7.10"
+rev = "v1.7.12"
 hooks = [
   { id = "actionlint" },
 ]
@@ -65,7 +65,7 @@ hooks = [
 [[repos]]
 repo = "https://github.com/renovatebot/pre-commit-hooks"
 # renovate: datasource=github-tags depName=renovatebot/pre-commit-hooks
-rev = "44.257.9"
+rev = "44.264.1"
 hooks = [
   { id = "renovate-config-validator", args = ["--strict", "--no-global"] },
 ]
