@@ -5,22 +5,22 @@ version: 0.27.3
 type: application
 dependencies:
   - name: falco
-    version: 9.0.0
+    version: 9.2.2
     repository: https://falcosecurity.github.io/charts
     condition: falco.enabled
   - name: falcosidekick
-    version: 0.13.1
+    version: 0.14.3
     repository: https://falcosecurity.github.io/charts
     condition: falcosidekick.enabled
   - name: tetragon
-    version: 1.7.0
+    version: 1.8.0
     repository: https://helm.cilium.io
     condition: tetragon.enabled
   - name: trivy-operator
-    version: 0.32.1
+    version: 0.39.0
     repository: https://aquasecurity.github.io/helm-charts
     condition: trivy-operator.enabled
   - name: kyverno
-    version: 3.8.1
+    version: 3.10.0
     repository: https://kyverno.github.io/kyverno/
     condition: kyverno.enabled

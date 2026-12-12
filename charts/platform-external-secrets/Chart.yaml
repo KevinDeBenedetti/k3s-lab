@@ -5,5 +5,5 @@ version: 0.27.3
 type: application
 dependencies:
   - name: external-secrets
-    version: 2.5.0
+    version: 2.15.0
     repository: https://charts.external-secrets.io

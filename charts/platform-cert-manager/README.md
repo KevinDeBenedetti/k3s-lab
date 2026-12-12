@@ -5,7 +5,7 @@ for a small node. It deliberately ships **no issuers**.
 
 | | |
 |---|---|
-| Subchart | `cert-manager` [`v1.20.3`](https://charts.jetstack.io) |
+| Subchart | `cert-manager` [`v1.21.3`](https://charts.jetstack.io) |
 | Namespace (convention) | `cert-manager` — set at install time; this chart neither creates nor enforces it |
 | Per-cluster overrides | `<your-repo>/platform/cert-manager/values.yaml` |
 
