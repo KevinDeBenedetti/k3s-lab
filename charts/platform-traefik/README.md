@@ -6,8 +6,8 @@ disabled, resource limits sized for a small node.
 
 | | |
 |---|---|
-| Subchart | `traefik` [`42.4.3`](https://traefik.github.io/charts) |
-| Deployed proxy | `docker.io/traefik:v3.7.23` (`traefik.image.tag` pin, ahead of the subchart's `v3.7.20` — see below) |
+| Subchart | `traefik` [`43.3.0`](https://traefik.github.io/charts) |
+| Deployed proxy | `docker.io/traefik:v3.7.23` (`traefik.image.tag` pin, instead of the subchart's vulnerable `v3.8.2` — see below) |
 | Per-cluster overrides | `<your-repo>/platform/traefik/values.yaml` |
 
 > The two versions in that table are copies of `Chart.lock` and of the value
@@ -30,11 +30,11 @@ The upstream Traefik chart declares, **in its `Chart.yaml` annotations**, the
 range of proxy versions it knows how to configure:
 
 ```yaml
-# charts/traefik/Chart.yaml (subchart 42.4.3)
+# charts/traefik/Chart.yaml (subchart 43.3.0)
 annotations:
-  traefik.io/proxy-min-version: v3.6.0
-  traefik.io/proxy-max-version: v3.7.20
-appVersion: v3.7.20
+  traefik.io/proxy-min-version: v3.7.0
+  traefik.io/proxy-max-version: v3.8.2
+appVersion: v3.8.2
 ```
 
 `templates/requirements.yaml` compares the proxy version against that range on
@@ -49,11 +49,12 @@ it does not download dependencies.
 
 1. `versionOverride` if set — **it short-circuits everything else**;
 2. otherwise `image.tag`;
-3. otherwise the subchart's `.Chart.AppVersion` (`v3.7.20` with 42.4.3).
+3. otherwise the subchart's `.Chart.AppVersion` (`v3.8.2` with 43.3.0).
 
 Since 2026-12-11 we sit on step 2 again: `traefik.image.tag`, now `v3.7.23`,
-seven advisories having landed against `v3.7.20`, the appVersion of 42.4.3,
-the latest 42.x subchart (see the history below). Between 2026-10-23 and
+seven advisories having landed against `v3.7.20`, the appVersion of 42.4.3.
+Subchart 43.3.0 ships `v3.8.2`, which the three advisories of 2026-12-18
+cover too, so the pin stays (see the history below). Between 2026-10-23 and
 2026-12-11 we sat on step 3, with no pin. Keep the pin only while an advisory
 is ahead of upstream: drop it at the first subchart bump whose appVersion
 catches up. The pinless
@@ -79,8 +80,9 @@ Since subchart **41.0.0**, the guard has been relaxed
 | Proxy whose **major** exceeds `proxy-max-version` | **`fail`** — render impossible |
 | Proxy at a minor/patch above the max | warning in `NOTES.txt` only |
 
-Since 2026-12-11 we are in the third row: the `v3.7.23` pin is three patches
-above the `v3.7.20` ceiling of 42.4.3, which only warns. We were there between
+Since subchart 43.3.0 the `v3.7.23` pin sits inside its `v3.7.0` – `v3.8.2`
+range and trips none of these. We were in the third row between 2026-12-11
+and 2026-12-18, the pin above the `v3.7.20` ceiling of 42.4.3, and between
 2026-07-22 and 2026-07-30 too. Without a pin the proxy *is* the subchart's
 appVersion, so it sits exactly on the ceiling and trips none of these.
 
@@ -265,6 +267,15 @@ published that day against `v3.7.22` and earlier, all patched in `v3.7.23`
 (released 2026-12-17). 42.4.3 is still the latest 42.x subchart, so the pin
 moved rather than the subchart; three patches above its ceiling still only
 warn.
+
+The subchart moved to **43.3.0** the same day. Its only breaking change drops
+support for proxies before `v3.7` and Hub before `v3.21`. Its appVersion,
+`v3.8.2`, is covered by the same three advisories (patched in `v3.8.3`), so
+the `v3.7.23` pin stays. It now sits inside the chart's `v3.7.0` – `v3.8.2`
+range instead of above the ceiling, and the proxy stays on the 3.7 line: the
+Gateway API v1.7.0 CRDs that upstream asks for before proxy v3.8 are not
+needed yet. Drop the pin at the first 43.x subchart that ships `v3.8.3` or
+later, after installing those CRDs.
 
 > [!WARNING]
 > Dropping the pin removed a redundancy, **not** the risk. The version still
