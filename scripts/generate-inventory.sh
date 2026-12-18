@@ -27,7 +27,7 @@ set -euo pipefail
 # ─────────────────────────────────────────────────────────────────────────────
 #
 # Environment (from .env, CLUSTER_ENV or the shell):
-#   K3S_VERSION         exact k3s release, e.g. v1.32.13+k3s1       REQUIRED
+#   K3S_VERSION         exact k3s release, e.g. v1.37.4+k3s1        REQUIRED
 #   CLUSTER_DOMAIN      written as cluster_domain                    REQUIRED
 #   CLUSTER_ENV         an extra env file to load first             optional
 #   TF_DIR              default: ${K3S_LAB_PROJECT_DIR}/terraform
