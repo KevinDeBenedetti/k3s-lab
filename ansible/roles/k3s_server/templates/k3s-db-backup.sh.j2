@@ -54,9 +54,12 @@ mv "${archive}.tmp" "$archive"
 log "wrote ${archive} ($(numfmt --to=iec --suffix=B "$(stat -c%s "$archive")"))"
 
 # Retention: newest first, drop everything past $KEEP.
+{# Raw: bash's array length syntax opens a Jinja comment otherwise (#195). #}
+{% raw -%}
 mapfile -t old < <(find "$DEST" -maxdepth 1 -name 'k3s-*.tar.gz' -printf '%T@ %p\n' \
   | sort -rn | tail -n +"$((KEEP + 1))" | cut -d' ' -f2-)
 if ((${#old[@]} > 0)); then
   rm -f -- "${old[@]}"
   log "pruned ${#old[@]} archive(s), keeping ${KEEP}"
 fi
+{% endraw %}
