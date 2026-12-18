@@ -50,8 +50,14 @@ traefik:
   # ships v3.7.20); 43.x moves to v3.8 and is a major, left for its own bump.
   # A patch above the subchart's proxy-max-version (v3.7.20) only warns.
   # Drop the pin at the first subchart bump whose appVersion catches up.
+  #
+  # PIN BUMPED 2026-12-18 — v3.7.21 -> v3.7.23: 3 high advisories published
+  # 2026-12-18 against <= v3.7.22, all patched in v3.7.23
+  # (GHSA-jh7r-pf92-7jp8, GHSA-h7j7-gm2j-mq6j, GHSA-7vpc-68c2-vjw4). 42.4.3 is
+  # still the latest 42.x subchart (v3.7.20); the pin is now three patches
+  # above its ceiling, which still only warns.
   image:
-    tag: v3.7.21
+    tag: v3.7.23
 
   ingressRoute:
     dashboard:
