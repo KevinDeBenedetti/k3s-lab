@@ -135,7 +135,7 @@ for playbook in "${playbooks[@]}"; do
   if [ "$last_role" != "$ENABLER_ROLE" ]; then
     log_error "  $rel — adds UFW rules but does NOT end with the '$ENABLER_ROLE' role"
     log_error "      last role to run is '$last_role'"
-    if printf '%s\n' "${roles_in_order[@]}" | grep -qx "$ENABLER_ROLE"; then
+    if grep -qx "$ENABLER_ROLE" < <(printf '%s\n' "${roles_in_order[@]}"); then
       log_error "      '$ENABLER_ROLE' runs, but something is scheduled after it. Whatever"
       log_error "      that is either runs behind an already-active firewall, or adds a"
       log_error "      rule that never reaches it."

@@ -207,7 +207,7 @@ while IFS=$'\t' read -r apiversion kind; do
   # Present is not sufficient: a CRD that no longer serves the version the chart
   # emits fails at exactly the same point, with a message that reads like the
   # CRD is missing entirely.
-  if ! printf '%s' ",$served" | grep -q ",${version},"; then
+  if ! grep -q ",${version}," <<<",$served"; then
     log_error "  $apiversion $kind — CRD exists but does not serve $version (served: ${served%,})"
     log_error "      A Kyverno major can retire an apiVersion; the chart must follow."
     errors=$((errors + 1))

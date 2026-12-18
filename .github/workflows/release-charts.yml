@@ -168,7 +168,7 @@ jobs:
           # `helm dependency update` can succeed while leaving a dependency
           # unresolved; `dependency list` is what reveals that.
           helm dependency list "$chart"
-          if helm dependency list "$chart" | grep -qE '(missing|wrong version)'; then
+          if grep -qE '(missing|wrong version)' < <(helm dependency list "$chart"); then
             echo "::error::umbrella: unresolved dependency — pins out of sync with the registry?"
             exit 1
           fi
