@@ -1,3 +1,7 @@
+---
+title: k3s — Lightweight Kubernetes
+---
+
 # k3s — Lightweight Kubernetes
 
 [k3s](https://k3s.io) is a certified, production-ready Kubernetes distribution packaged as a single binary (~100 MB). It is optimized for small machines: homelabs, edge and IoT.
@@ -104,20 +108,40 @@ with `k3s_audit_policy_enabled: false`.
 
 ## Sysctl requirements
 
-k3s requires specific kernel parameters. These are written to `/etc/sysctl.d/99-z-k3s.conf`:
+The `common` role writes `common_sysctl` (`ansible/roles/common/defaults/main.yml`)
+to `/etc/sysctl.d/99-k3s.conf` on every node, before k3s is installed. Beside
+the node's network hardening and inotify limits, it holds the kernel parameters
+k3s needs:
 
 ```ini
+# Pod traffic crosses the bridges and is forwarded
 net.bridge.bridge-nf-call-iptables  = 1
 net.bridge.bridge-nf-call-ip6tables = 1
 net.ipv4.ip_forward                 = 1
-net.ipv4.conf.all.forwarding        = 1
-vm.panic_on_oom                     = 0
+# Demanded by the kubelet under --protect-kernel-defaults
 vm.overcommit_memory                = 1
+vm.panic_on_oom                     = 0
 kernel.panic                        = 10
 kernel.panic_on_oops                = 1
+kernel.keys.root_maxkeys            = 1000000
+kernel.keys.root_maxbytes           = 25000000
 ```
 
-> The `99-z-` prefix ensures these values are applied **after** any hardening configs (e.g. `99-security.conf`), so `ip_forward=1` is the final value.
+The server runs with `--protect-kernel-defaults` (above), so its kubelet does
+not set the last six itself: it refuses to start unless each one has exactly
+this value, and k3s restarts in a loop. `journalctl -u k3s` then shows
+`invalid kernel flag: vm/overcommit_memory, expected value: 1, actual value: 0`.
+
+To change one value of `common_sysctl`, copy the whole dict into your inventory
+and edit it there: Ansible replaces a dict set in the inventory whole, so one
+that leaves these keys out brings the restart loop back.
+
+::: warning
+At boot, systemd applies the files of `/etc/sysctl.d/` in name order and the
+last one wins. A file that sorts after `99-k3s.conf`, such as a hardening
+`99-security.conf`, overrides these values on the next reboot. Check them
+after a reboot: `sysctl net.ipv4.ip_forward vm.overcommit_memory kernel.panic`.
+:::
 
 ---
 
