@@ -43,6 +43,18 @@ common_sysctl:
   net.ipv4.conf.default.accept_redirects: 0
   # Ignore ICMP broadcast requests
   net.ipv4.icmp_echo_ignore_broadcasts: 1
+  # Demanded by the kubelet under --protect-kernel-defaults (k3s_server's
+  # k3s_extra_server_args): it then compares each one and refuses to start
+  # unless it is exactly this, so a fresh node crash-loops without them (#196).
+  # The values are the kubelet's own (setupKernelTunables); k3s's hardening
+  # guide lists the first four. Set on every node: an agent's kubelet, which
+  # runs without the flag, sets the same values itself at start-up.
+  vm.overcommit_memory: 1
+  vm.panic_on_oom: 0
+  kernel.panic: 10
+  kernel.panic_on_oops: 1
+  kernel.keys.root_maxkeys: 1000000
+  kernel.keys.root_maxbytes: 25000000
   # inotify limits — k3s/containerd + kubelet + many pods blow past the kernel
   # default of 128 instances, yielding "Failed to allocate directory watch:
   # Too many open files" (systemd) and can stall pods. Raise for a busy node.

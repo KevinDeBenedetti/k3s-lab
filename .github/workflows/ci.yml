@@ -12,7 +12,8 @@
 #   kyverno-policies — Kyverno CLI (subchart's version) against the policy fixtures
 #   alloy-config — `alloy validate` (subchart's version) on platform-monitoring's pipeline
 #   resource-limits — Every rendered container has requests and a memory limit
-#   ansible     — Playbook syntax-check + ansible-lint (both blocking)
+#   ansible     — Playbook syntax-check + a Jinja parse of every role template
+#                 + ansible-lint (all blocking)
 #
 # Every `uses:` here is pinned to a 40-character commit SHA with the version in
 # a trailing comment. Do not "tidy" them back into tags: until 2026-08-06 the
@@ -429,6 +430,19 @@ jobs:
             echo "::endgroup::"
           done
           exit "$status"
+
+      # `--syntax-check` never renders a template, so a template Jinja cannot
+      # parse only failed on a node, mid-provisioning (#195: bash's
+      # `${#array[@]}` opens a Jinja comment). Parse every role template with the
+      # Jinja of the ansible-core installed above. shell-ci runs the same file
+      # but may have no Jinja and skip it; JINJA_REQUIRED makes this job fail
+      # instead.
+      - name: Install Bats
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq bats
+      - name: Parse every role template with the jinja2 of ansible-core
+        env:
+          JINJA_REQUIRED: "1"   # no Jinja fails instead of skipping
+        run: bats tests/bats/role-templates.bats
 
       # `--syntax-check` proves each playbook parses and resolves its roles; it
       # says nothing about the ORDER they run in. This asserts the one ordering
