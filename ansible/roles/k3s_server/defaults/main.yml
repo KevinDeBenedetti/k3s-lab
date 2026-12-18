@@ -2,7 +2,7 @@
 # k3s_server role defaults
 
 # k3s_version has NO default on purpose: it must come from the inventory
-# (group_vars/all.yml), e.g. k3s_version: "v1.32.13+k3s1". A role default goes
+# (group_vars/all.yml), e.g. k3s_version: "v1.37.4+k3s1". A role default goes
 # stale silently, and a run against a node already upgraded past it would
 # DOWNGRADE k3s. The role asserts the pin is set before touching the node.
 # Server and agents must share the same value.
@@ -13,15 +13,22 @@
 # off everywhere. An unverified root-executed download is the one failure in
 # this role that is not recoverable.
 #
-# Computed 2026-08-06 (38620 bytes, digest confirmed stable across two fetches):
+# Computed with (two fetches, same digest):
 #   curl -fsSL https://get.k3s.io | shasum -a 256
+# and matched against install.sh at that commit of k3s-io/k3s. History, newest
+# last (pinned date — bytes — upstream commit "subject"):
+#   2026-08-06 — 38620 — 2d0f82fa2f93 "fix: change sles to use slemicro rpms instead of microos"
+#              (2977c525a2e7 "Restore Flatcar detection in install script (#14552)",
+#               2026-09-03, 38693 bytes, was never pinned)
+#   2026-12-18 — 38722 — 2b723db54007 "Fix bashisms in install.sh"
 #
 # ⚠️ This pins the *installer script*, which upstream revises independently of
 # k3s releases — not the k3s version (that is `k3s_version`). When Rancher edits
 # the script the download starts failing with a checksum mismatch: that is the
-# pin working, not a bug. Re-run the command above, read the diff if you care to,
-# and update the digest and the date on this line together.
-k3s_installer_checksum: "sha256:ed01f89fd977bf20ac1516bbebf8370bf3ddbaa55dac8aba610956a4c78cc00b"
+# pin working, not a bug. Re-run the command above, read the upstream diff
+# (`install.sh` history of k3s-io/k3s), add a line to the history and update the
+# digest — here and in roles/k3s_agent/defaults/main.yml, which must match.
+k3s_installer_checksum: "sha256:c2a2643dd7c259121a876d16538844c60928de3d38ae98f22f7b95a7ffcfab9d"
 
 # Networking
 k3s_pod_cidr: "10.42.0.0/16"

@@ -35,7 +35,7 @@ cp .env.example .env
 
 | Variable      | Example         | Required                        | Description                                                                 |
 | ------------- | --------------- | ------------------------------- | --------------------------------------------------------------------------- |
-| `K3S_VERSION` | `v1.32.13+k3s1` | for `task provision:inventory`  | Written as `k3s_version` into the generated inventory (Terraform path only) |
+| `K3S_VERSION` | `v1.37.4+k3s1`  | for `task provision:inventory`  | Written as `k3s_version` into the generated inventory (Terraform path only) |
 
 The playbooks read `k3s_version` from the **inventory**, not from `.env`: when
 you write the inventory by hand, set it there (see
@@ -160,7 +160,7 @@ in `ansible/inventory/group_vars/all.yml`, or pass them at call time with
 
 | Variable                  | Default | Description |
 | ------------------------- | ------- | ----------- |
-| `k3s_version`             | *none, required* | Exact k3s release, e.g. `v1.32.13+k3s1`. Shared by server and agents. The roles fail fast when it is missing, so a stale default can never downgrade a node |
+| `k3s_version`             | *none, required* | Exact k3s release, e.g. `v1.37.4+k3s1`. Shared by server and agents. The roles fail fast when it is missing, so a stale default can never downgrade a node |
 | `k3s_node_ip`             | default IPv4 | Per host: the address k3s uses between nodes. When set on the server, agents join on it |
 | `k3s_server_join_address` | — | Set on the server host to override the address agents join on (a tunnel IP, a VIP). Wins over `k3s_node_ip`; `ansible_host` is the last resort |
 | `k3s_kubeconfig_dest`     | `./kubeconfig.yaml` | Where `site.yml` writes the kubeconfig, relative to the directory `ansible-playbook` runs from |
@@ -257,7 +257,7 @@ SSH_USER=debian
 SSH_KEY=~/.ssh/id_ed25519
 
 # k3s
-K3S_VERSION=v1.32.13+k3s1
+K3S_VERSION=v1.37.4+k3s1
 
 # Application
 DOMAIN=example.com

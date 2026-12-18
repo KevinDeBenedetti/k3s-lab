@@ -14,7 +14,7 @@
       - k3s_installer_checksum is regex('sha256:[0-9a-f]{64}', match_type='fullmatch')
     fail_msg: >-
       k3s_version must be set in your inventory (group_vars/all.yml) to an exact
-      k3s release, vX.Y.Z+k3sN such as "v1.32.13+k3s1" — the roles ship no
+      k3s release, vX.Y.Z+k3sN such as "v1.37.4+k3s1" — the roles ship no
       default, so a run can never silently downgrade a node. Got
       {{ (k3s_version | to_json) if k3s_version is defined else 'nothing (undefined)' }}.
       k3s_installer_checksum must be sha256:<64 hex>, the digest of the

@@ -39,7 +39,7 @@ Roles: `common`, `k3s_server`, `k3s_agent`, `wireguard`, `ufw_enable`, usable
 from your own playbooks as `kevindebenedetti.k3s_lab.<role>`.
 
 Required in the inventory: `k3s_version` (an exact release such as
-`v1.32.13+k3s1`). The roles ship no default for it. Inventory groups are
+`v1.37.4+k3s1`). The roles ship no default for it. Inventory groups are
 `k3s_servers` (one host) and `k3s_agents`.
 
 The kubeconfig fetched by `site` is written to `./kubeconfig.yaml` in the

@@ -2,7 +2,7 @@
 # k3s_agent role defaults
 
 # k3s_version has NO default on purpose: it must come from the inventory
-# (group_vars/all.yml), e.g. k3s_version: "v1.32.13+k3s1". A role default goes
+# (group_vars/all.yml), e.g. k3s_version: "v1.37.4+k3s1". A role default goes
 # stale silently, and a run against a node already upgraded past it would
 # DOWNGRADE k3s. The role asserts the pin is set before touching the node.
 # Server and agents must share the same value.
@@ -11,14 +11,21 @@
 # then executed as root on every node. Empty = no verification at all, which is
 # what this was until 2026-08-06.
 #
-# Computed 2026-08-06 (38620 bytes, digest confirmed stable across two fetches):
+# Computed with (two fetches, same digest):
 #   curl -fsSL https://get.k3s.io | shasum -a 256
+# and matched against install.sh at that commit of k3s-io/k3s. History, newest
+# last (pinned date — bytes — upstream commit "subject"):
+#   2026-08-06 — 38620 — 2d0f82fa2f93 "fix: change sles to use slemicro rpms instead of microos"
+#              (2977c525a2e7 "Restore Flatcar detection in install script (#14552)",
+#               2026-09-03, 38693 bytes, was never pinned)
+#   2026-12-18 — 38722 — 2b723db54007 "Fix bashisms in install.sh"
 #
 # ⚠️ Keep this in step with roles/k3s_server/defaults/main.yml — both roles fetch
 # the same script, and a digest updated in only one of them fails the agent play
-# after the server play has already succeeded. This pins the *installer script*,
-# revised upstream independently of k3s releases, not the k3s version.
-k3s_installer_checksum: "sha256:ed01f89fd977bf20ac1516bbebf8370bf3ddbaa55dac8aba610956a4c78cc00b"
+# after the server play has already succeeded (tests/bats/k3s-installer-checksum.bats
+# guards it). This pins the *installer script*, revised upstream independently
+# of k3s releases, not the k3s version.
+k3s_installer_checksum: "sha256:c2a2643dd7c259121a876d16538844c60928de3d38ae98f22f7b95a7ffcfab9d"
 
 # Server URL to join (set from k3s_server group)
 k3s_server_url: ""
