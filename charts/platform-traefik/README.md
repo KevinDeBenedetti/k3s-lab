@@ -7,7 +7,7 @@ disabled, resource limits sized for a small node.
 | | |
 |---|---|
 | Subchart | `traefik` [`42.4.3`](https://traefik.github.io/charts) |
-| Deployed proxy | `docker.io/traefik:v3.7.21` (`traefik.image.tag` pin, ahead of the subchart's `v3.7.20` — see below) |
+| Deployed proxy | `docker.io/traefik:v3.7.23` (`traefik.image.tag` pin, ahead of the subchart's `v3.7.20` — see below) |
 | Per-cluster overrides | `<your-repo>/platform/traefik/values.yaml` |
 
 > The two versions in that table are copies of `Chart.lock` and of the value
@@ -51,9 +51,9 @@ it does not download dependencies.
 2. otherwise `image.tag`;
 3. otherwise the subchart's `.Chart.AppVersion` (`v3.7.20` with 42.4.3).
 
-Since 2026-12-11 we sit on step 2 again: `traefik.image.tag: v3.7.21`, four
-advisories having landed against `v3.7.20`, the appVersion of 42.4.3, the
-latest 42.x subchart (see the history below). Between 2026-10-23 and
+Since 2026-12-11 we sit on step 2 again: `traefik.image.tag`, now `v3.7.23`,
+seven advisories having landed against `v3.7.20`, the appVersion of 42.4.3,
+the latest 42.x subchart (see the history below). Between 2026-10-23 and
 2026-12-11 we sat on step 3, with no pin. Keep the pin only while an advisory
 is ahead of upstream: drop it at the first subchart bump whose appVersion
 catches up. The pinless
@@ -79,8 +79,8 @@ Since subchart **41.0.0**, the guard has been relaxed
 | Proxy whose **major** exceeds `proxy-max-version` | **`fail`** — render impossible |
 | Proxy at a minor/patch above the max | warning in `NOTES.txt` only |
 
-Since 2026-12-11 we are in the third row: the `v3.7.21` pin is one patch above
-the `v3.7.20` ceiling of 42.4.3, which only warns. We were there between
+Since 2026-12-11 we are in the third row: the `v3.7.23` pin is three patches
+above the `v3.7.20` ceiling of 42.4.3, which only warns. We were there between
 2026-07-22 and 2026-07-30 too. Without a pin the proxy *is* the subchart's
 appVersion, so it sits exactly on the ceiling and trips none of these.
 
@@ -193,6 +193,9 @@ July 2026 the upstream chart lagged behind the proxy's own fixes, so
 | `GHSA-mr26-95m4-7g93` (HIGH) — WASM plugin mounts follow symbolic links and give the guest access to the host filesystem | v3.7.0 – v3.7.20 | v3.7.21 |
 | `GHSA-wggr-xpvg-397w` (HIGH) — Kubernetes providers: `crossProviderNamespaces: []`, documented as deny-all, is decoded as unset and allows every cross-provider reference | v3.7.1 – v3.7.20 | v3.7.21 |
 | `GHSA-m3gr-xf9r-m4pm` (HIGH) — the file provider silently disables client-certificate authentication when a CA file cannot be read | v3.0.0 – v3.7.20 | v3.7.21 |
+| `GHSA-jh7r-pf92-7jp8` (HIGH) — Compress middleware: unbounded `Accept-Encoding` parsing allows unauthenticated memory exhaustion | v3.0.2 – v3.7.22 | v3.7.23 |
+| `GHSA-h7j7-gm2j-mq6j` (HIGH) — Kubernetes Ingress NGINX provider: a forged `X-Original-URL` header bypasses `auth-url` external authentication | v3.5.0-rc1 – v3.7.22 | v3.7.23 |
+| `GHSA-7vpc-68c2-vjw4` (HIGH) — unbounded TLS handshake on TCP routers with TLS termination allows stalled connections | v3.0.0 – v3.7.22 | v3.7.23 |
 
 `GHSA-8rxv-jg7p-wvg3`, which motivated the original pin, **does not concern
 us**: it targets the `kubernetesIngressNGINX` provider, which we do not enable.
@@ -256,6 +259,12 @@ The pin came **back** on 2026-12-11: four HIGH advisories were published on
 latest, still declares `v3.7.20`), and the 43.x line (43.2.0 ships `v3.8.1`)
 is a major, still left for its own bump. So `traefik.image.tag: v3.7.21` was
 set: one patch above the 42.4.3 ceiling, which only warns.
+
+The pin was bumped to `v3.7.23` on 2026-12-18: three HIGH advisories were
+published that day against `v3.7.22` and earlier, all patched in `v3.7.23`
+(released 2026-12-17). 42.4.3 is still the latest 42.x subchart, so the pin
+moved rather than the subchart; three patches above its ceiling still only
+warn.
 
 > [!WARNING]
 > Dropping the pin removed a redundancy, **not** the risk. The version still
