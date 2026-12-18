@@ -12,7 +12,8 @@ metadata:
     policies.kyverno.io/description: >-
       Requiring resource limits prevents resource exhaustion and improves cluster stability.
       This policy ensures all containers and init containers define CPU and
-      memory requests and a memory limit. A CPU limit is optional: a memory
+      memory requests and a memory limit, except Tetragon's mount-bpf-fs init
+      container, whose resources its chart does not expose. A CPU limit is optional: a memory
       limit protects the node (the container is killed), a CPU limit only
       throttles, and on a small node throttling a proxy or a backup burst hurts
       more than it protects.
@@ -49,10 +50,17 @@ spec:
             - cert-manager
             - external-secrets
             - vault
+  # Tetragon (1.8+, agent not privileged) renders a mount-bpf-fs init
+  # container whose resources no values key sets. That init container of
+  # quay.io/cilium/tetragon is exempt, matched on the container itself so the
+  # check holds for Pods and their autogen controllers alike; a regular
+  # container of that name or another image is not.
+  # scripts/check-resource-limits.sh exempts it the same way.
   validations:
     - expression: >-
         (object.spec.containers +
-         (has(object.spec.initContainers) ? object.spec.initContainers : [])).all(c,
+         (has(object.spec.initContainers) ? object.spec.initContainers.filter(c,
+            !(c.name == 'mount-bpf-fs' && c.image.matches('^quay\\.io/cilium/tetragon[:@]'))) : [])).all(c,
           has(c.resources) && has(c.resources.requests) &&
           has(c.resources.requests.cpu) && has(c.resources.requests.memory) &&
           has(c.resources.limits) && has(c.resources.limits.memory))

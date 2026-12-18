@@ -17,6 +17,8 @@
 # platform-deployment is skipped: its subcharts come from GHCR and are judged
 # here one by one, from this repository's source. Helm test pods
 # (`helm.sh/hook: test`) are skipped too: they run only under `helm test`.
+# So is Tetragon's `mount-bpf-fs` init container (quay.io/cilium/tetragon
+# only): its chart sets no resources on it, and the policy exempts it too.
 #
 # Usage:
 #   scripts/check-resource-limits.sh                 # vendor dependencies, check
@@ -64,7 +66,15 @@ violations() {
       (select($k == "CronJob") | .spec.jobTemplate.spec.template.spec) //
       .spec.template.spec
     ) as $spec |
-    (($spec.initContainers // []) + ($spec.containers // []))[] |
+    # Tetragon (1.8+, agent not privileged) renders a mount-bpf-fs init
+    # container whose resources no values key sets. That init container of
+    # quay.io/cilium/tetragon is exempt, as in the require-pod-resources
+    # policy; a regular container of that name or another image is not.
+    (
+      (($spec.initContainers // []) |
+        map(select((.name == "mount-bpf-fs" and ((.image // "") | test("^quay\\.io/cilium/tetragon[:@]"))) | not))) +
+      ($spec.containers // [])
+    )[] |
     # The container is bound and the missing fields computed as the main value.
     # In mikefarah yq (v4.54) binding that computed list with `as` came back
     # empty, and a string literal after an empty `select(…)` is still emitted.

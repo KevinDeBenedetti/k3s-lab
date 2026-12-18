@@ -138,6 +138,13 @@ further down the table, the more of the platform has to be exempted. The lists
 live in the policy templates, so widening one means editing the template, not
 the values.
 
+One exemption is not a namespace: `require-pod-resources` (and
+`scripts/check-resource-limits.sh`, its CI mirror) skips the `mount-bpf-fs`
+init container of `quay.io/cilium/tetragon`. Tetragon 1.8 renders it when the
+agent is not privileged (the default), and its chart offers no key for its
+resources. A regular container of that name, or that init container from
+another registry, is still checked.
+
 There is no per-policy toggle: either switch set to `false` removes all six —
 `kyvernoPolicies.enabled: false` keeps the engine and drops the policies,
 `kyverno.enabled: false` drops both.
