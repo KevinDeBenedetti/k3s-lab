@@ -7,7 +7,8 @@
 #
 # The rule is the Kyverno require-pod-resources policy's: CPU and memory
 # requests and a memory limit on every container and init container; a CPU
-# limit is optional.
+# limit is optional. Tetragon's mount-bpf-fs init container is the one
+# exemption, on both sides.
 
 REPO_ROOT="$(cd "$(dirname "$BATS_TEST_FILENAME")/../.." && pwd)"
 SCRIPT="${REPO_ROOT}/scripts/check-resource-limits.sh"
@@ -120,4 +121,40 @@ data: {a: "1"}'
   check
   [ "$status" -eq 1 ]
   [[ "$output" == *"broken"* ]]
+}
+
+# Tetragon 1.8 hard-codes its mount-bpf-fs init container: no values key sets
+# its resources. The check exempts that container of that image, nothing more.
+@test "tetragon's mount-bpf-fs init container is exempt" {
+  chart tetra "$(deployment agent "[{name: tetragon, image: nginx:1.27, $GOOD}]" "[{name: mount-bpf-fs, image: 'quay.io/cilium/tetragon:v1.8.0'}]")"
+  check
+  [ "$status" -eq 0 ]
+}
+
+@test "a mount-bpf-fs init container of another image is not exempt" {
+  chart other "$(deployment agent "[{name: web, image: nginx:1.27, $GOOD}]" "[{name: mount-bpf-fs, image: 'busybox:1.36'}]")"
+  check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"mount-bpf-fs: missing"* ]]
+}
+
+@test "another init container of the tetragon image is not exempt" {
+  chart other "$(deployment agent "[{name: web, image: nginx:1.27, $GOOD}]" "[{name: setup, image: 'quay.io/cilium/tetragon:v1.8.0'}]")"
+  check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"setup: missing"* ]]
+}
+
+@test "a regular container named mount-bpf-fs is not exempt" {
+  chart other "$(deployment agent "[{name: mount-bpf-fs, image: 'quay.io/cilium/tetragon:v1.8.0'}]")"
+  check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"mount-bpf-fs: missing"* ]]
+}
+
+@test "the tetragon image from another registry is not exempt" {
+  chart other "$(deployment agent "[{name: web, image: nginx:1.27, $GOOD}]" "[{name: mount-bpf-fs, image: 'example.com/cilium/tetragon:v1.8.0'}]")"
+  check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"mount-bpf-fs: missing"* ]]
 }
