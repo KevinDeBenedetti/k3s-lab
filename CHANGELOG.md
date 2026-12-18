@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.27.4](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.3...v0.27.4) (2026-12-18)
+
+
+### Bug Fixes
+
+* **ansible:** refresh the k3s installer checksum and the example k3s_version ([0fdbbe9](https://github.com/KevinDeBenedetti/k3s-lab/commit/0fdbbe949588b0ccfdef63c13b6d7ab4c3e5708c)), closes [#183](https://github.com/KevinDeBenedetti/k3s-lab/issues/183)
+* **deps:** update all major ([6a92ab4](https://github.com/KevinDeBenedetti/k3s-lab/commit/6a92ab4eb9853b09649f3260c9c69d4b5bf854fd))
+* **deps:** update all non-major ([b993348](https://github.com/KevinDeBenedetti/k3s-lab/commit/b99334834f453fbc7fd7658130b3204d951dcd62))
+* **platform-security:** exempt Tetragon's mount-bpf-fs init container from the resource rule ([a1a4e1a](https://github.com/KevinDeBenedetti/k3s-lab/commit/a1a4e1af541ea7c138970e1e8edbb055829b3d87))
+* **platform-traefik:** keep the v3.7.23 pin on subchart 43.3.0 ([4860b34](https://github.com/KevinDeBenedetti/k3s-lab/commit/4860b34f9cbfa74eff66810c564dab7153676899))
+* **platform-traefik:** pin the proxy to v3.7.23 for three advisories ([0dbc0d0](https://github.com/KevinDeBenedetti/k3s-lab/commit/0dbc0d0501b3dc6e4ea73cfd8a0176e930a712b4))
+* **scripts:** feed grep -q without a pipe under pipefail ([d2b08c5](https://github.com/KevinDeBenedetti/k3s-lab/commit/d2b08c5de38aadd41faad6c84208df499c8e3a7e)), closes [#169](https://github.com/KevinDeBenedetti/k3s-lab/issues/169)
+
 ## [0.27.3](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.2...v0.27.3) (2026-12-11)
 
 
