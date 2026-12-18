@@ -56,6 +56,12 @@ traefik:
   # (GHSA-jh7r-pf92-7jp8, GHSA-h7j7-gm2j-mq6j, GHSA-7vpc-68c2-vjw4). 42.4.3 is
   # still the latest 42.x subchart (v3.7.20); the pin is now three patches
   # above its ceiling, which still only warns.
+  #
+  # SUBCHART BUMPED 2026-12-18 — 42.4.3 -> 43.3.0, which ships appVersion
+  # v3.8.2, covered by the same 3 advisories (patched in v3.8.3). The pin
+  # stays at v3.7.23, now inside the chart's v3.7.0 - v3.8.2 range. Drop it at
+  # the first 43.x subchart that ships v3.8.3 or later, after installing the
+  # Gateway API v1.7.0 CRDs upstream requires before proxy v3.8.
   image:
     tag: v3.7.23
 
