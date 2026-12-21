@@ -62,7 +62,7 @@ jobs:
 
   # ─── Shell linting ─────────────────────────────────────────────────────────
   shell-ci:
-    uses: KevinDeBenedetti/github-workflows/.github/workflows/ci-shell.yml@8d9d5b29d1c8d9d56a01dc6a00fabb1fec8db4c6 # v0.59.0
+    uses: KevinDeBenedetti/github-workflows/.github/workflows/ci-shell.yml@82f3cdfdb89a276f2a9ccbf446cf1e8fdd13da25 # v0.61.1
     with:
       run-shellcheck: true
       shellcheck-severity: warning
@@ -76,7 +76,7 @@ jobs:
 
   # ─── Kubernetes validation + .env.example check ──────────────────────────
   kubernetes:
-    uses: KevinDeBenedetti/github-workflows/.github/workflows/ci-kubernetes.yml@8d9d5b29d1c8d9d56a01dc6a00fabb1fec8db4c6 # v0.59.0
+    uses: KevinDeBenedetti/github-workflows/.github/workflows/ci-kubernetes.yml@82f3cdfdb89a276f2a9ccbf446cf1e8fdd13da25 # v0.61.1
     with:
       run-kubeconform: true
       kubeconform-paths: kubernetes/
@@ -91,7 +91,7 @@ jobs:
 
   # ─── Secret scanning ──────────────────────────────────────────────────────
   security:
-    uses: KevinDeBenedetti/github-workflows/.github/workflows/security.yml@8d9d5b29d1c8d9d56a01dc6a00fabb1fec8db4c6 # v0.59.0
+    uses: KevinDeBenedetti/github-workflows/.github/workflows/security.yml@82f3cdfdb89a276f2a9ccbf446cf1e8fdd13da25 # v0.61.1
     permissions:
       security-events: write
       actions: read

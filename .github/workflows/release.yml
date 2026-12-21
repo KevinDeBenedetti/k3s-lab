@@ -14,7 +14,7 @@ on:
 
 jobs:
   release:
-    uses: KevinDeBenedetti/github-workflows/.github/workflows/release.yml@8d9d5b29d1c8d9d56a01dc6a00fabb1fec8db4c6 # v0.59.0
+    uses: KevinDeBenedetti/github-workflows/.github/workflows/release.yml@82f3cdfdb89a276f2a9ccbf446cf1e8fdd13da25 # v0.61.1
     permissions:
       contents: write
       issues: write
