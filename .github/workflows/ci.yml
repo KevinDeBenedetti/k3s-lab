@@ -72,6 +72,13 @@ jobs:
       bats-tests-dir: tests/bats/
       bats-submodules: false
       run-docker: false
+
+  # ─── Docs link check ───────────────────────────────────────────────────────
+  docs:
+    uses: KevinDeBenedetti/github-workflows/.github/workflows/ci-docs.yml@82f3cdfdb89a276f2a9ccbf446cf1e8fdd13da25 # v0.61.1
+    permissions:
+      contents: read
+    with:
       run-docs-link-check: true
 
   # ─── Kubernetes validation + .env.example check ──────────────────────────
@@ -98,8 +105,6 @@ jobs:
       contents: read
       pull-requests: read
     with:
-      run-node-audit: false
-      run-python-audit: false
       run-secret-scan: true
       # CodeQL disabled — no supported languages in this repo (Shell/YAML only)
       run-codeql: false
