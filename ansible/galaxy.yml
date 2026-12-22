@@ -1,6 +1,6 @@
 namespace: kevindebenedetti
 name: k3s_lab
-version: 0.27.4
+version: 0.27.5
 readme: README.md
 authors:
   - Kevin De Benedetti

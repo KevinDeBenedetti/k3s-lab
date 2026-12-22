@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.5](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.4...v0.27.5) (2026-12-22)
+
+
+### Bug Fixes
+
+* **ansible:** render k3s-db-backup.sh and set the sysctls the kubelet requires ([31f59bf](https://github.com/KevinDeBenedetti/k3s-lab/commit/31f59bfa0753353cda3e022719e99bda782fcbc3)), closes [#195](https://github.com/KevinDeBenedetti/k3s-lab/issues/195) [#196](https://github.com/KevinDeBenedetti/k3s-lab/issues/196)
+
 ## [0.27.4](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.3...v0.27.4) (2026-12-18)
 
 
