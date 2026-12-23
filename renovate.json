@@ -102,11 +102,13 @@
       "enabled": false
     },
     {
-      "description": "What CI refuses in a traefik PR until a human does it.",
+      "description": "The traefik subchart in a PR of its own, majors included, out of the preset's weekly groups: CI refuses it until a human brings platform-traefik's README in line with it, and inside a group that held every other update too (#203). Not automerged: a human finishes it, and Renovate leaves a branch alone once someone else has pushed to it.",
       "matchDatasources": ["helm"],
       "matchPackageNames": ["traefik"],
+      "groupName": null,
+      "automerge": false,
       "prBodyNotes": [
-        "⚠️ CI fails until `charts/platform-traefik/README.md` agrees with this subchart. Run `./scripts/check-traefik-image.sh` and update what it reports: the `| Subchart |` row, the `| Deployed proxy |` row (the new subchart's appVersion) and the annotation block under `# charts/traefik/Chart.yaml (subchart …)`, with the prose that cites them. Check the advisory table, then push that commit to this branch."
+        "⚠️ CI fails until `charts/platform-traefik/README.md` agrees with this subchart. Run `./scripts/check-traefik-image.sh` and update what it reports: the `| Subchart |` row, the `| Deployed proxy |` row (the new subchart's appVersion) and the annotation block under `# charts/traefik/Chart.yaml (subchart …)`, with the prose that cites them. Check the advisory table, then push that commit to this branch, with the rebase box below unticked: once ticked, it makes Renovate rebuild the branch without that commit."
       ]
     },
     {
