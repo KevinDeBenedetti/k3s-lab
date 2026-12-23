@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.6](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.5...v0.27.6) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update all non-major ([136ecf8](https://github.com/KevinDeBenedetti/k3s-lab/commit/136ecf8525077c282ccc154e22dec59e105f82cd))
+
 ## [0.27.5](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.4...v0.27.5) (2026-12-22)
 
 
