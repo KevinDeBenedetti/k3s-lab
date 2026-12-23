@@ -6,7 +6,7 @@ disabled, resource limits sized for a small node.
 
 | | |
 |---|---|
-| Subchart | `traefik` [`43.3.0`](https://traefik.github.io/charts) |
+| Subchart | `traefik` [`43.3.1`](https://traefik.github.io/charts) |
 | Deployed proxy | `docker.io/traefik:v3.7.23` (`traefik.image.tag` pin, instead of the subchart's vulnerable `v3.8.2` — see below) |
 | Per-cluster overrides | `<your-repo>/platform/traefik/values.yaml` |
 
@@ -30,7 +30,7 @@ The upstream Traefik chart declares, **in its `Chart.yaml` annotations**, the
 range of proxy versions it knows how to configure:
 
 ```yaml
-# charts/traefik/Chart.yaml (subchart 43.3.0)
+# charts/traefik/Chart.yaml (subchart 43.3.1)
 annotations:
   traefik.io/proxy-min-version: v3.7.0
   traefik.io/proxy-max-version: v3.8.2
@@ -49,11 +49,11 @@ it does not download dependencies.
 
 1. `versionOverride` if set — **it short-circuits everything else**;
 2. otherwise `image.tag`;
-3. otherwise the subchart's `.Chart.AppVersion` (`v3.8.2` with 43.3.0).
+3. otherwise the subchart's `.Chart.AppVersion` (`v3.8.2` with 43.3.1).
 
 Since 2026-12-11 we sit on step 2 again: `traefik.image.tag`, now `v3.7.23`,
 seven advisories having landed against `v3.7.20`, the appVersion of 42.4.3.
-Subchart 43.3.0 ships `v3.8.2`, which the three advisories of 2026-12-18
+Subchart 43.3.1 ships `v3.8.2`, which the three advisories of 2026-12-18
 cover too, so the pin stays (see the history below). Between 2026-10-23 and
 2026-12-11 we sat on step 3, with no pin. Keep the pin only while an advisory
 is ahead of upstream: drop it at the first subchart bump whose appVersion
@@ -276,6 +276,10 @@ range instead of above the ceiling, and the proxy stays on the 3.7 line: the
 Gateway API v1.7.0 CRDs that upstream asks for before proxy v3.8 are not
 needed yet. Drop the pin at the first 43.x subchart that ships `v3.8.3` or
 later, after installing those CRDs.
+
+Subchart **43.3.1** (released upstream on 2026-12-17) only adds support for
+Traefik Hub `v3.21.16`. It still ships `v3.8.2`, with the same proxy range, so
+the pin stays.
 
 > [!WARNING]
 > Dropping the pin removed a redundancy, **not** the risk. The version still
