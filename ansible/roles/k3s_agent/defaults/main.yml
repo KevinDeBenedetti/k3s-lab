@@ -19,13 +19,16 @@
 #              (2977c525a2e7 "Restore Flatcar detection in install script (#14552)",
 #               2026-09-03, 38693 bytes, was never pinned)
 #   2026-12-18 — 38722 — 2b723db54007 "Fix bashisms in install.sh"
+#              (66e922cc30d7 "install.sh: Label the k3s binary when the SELinux RPM step is skipped",
+#               2026-12-21, 39081 bytes, was never pinned)
+#   2026-12-25 — 39736 — 9c065849737a "Warn when secrets are passed as install script arguments"
 #
 # ⚠️ Keep this in step with roles/k3s_server/defaults/main.yml — both roles fetch
 # the same script, and a digest updated in only one of them fails the agent play
 # after the server play has already succeeded (tests/bats/k3s-installer-checksum.bats
 # guards it). This pins the *installer script*, revised upstream independently
 # of k3s releases, not the k3s version.
-k3s_installer_checksum: "sha256:c2a2643dd7c259121a876d16538844c60928de3d38ae98f22f7b95a7ffcfab9d"
+k3s_installer_checksum: "sha256:458e9226b72420fb539266cb4bed47f1c8f2d0332ce17da5aff4811ba4bd6985"
 
 # Server URL to join (set from k3s_server group)
 k3s_server_url: ""
