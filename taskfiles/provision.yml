@@ -46,7 +46,7 @@ tasks:
       ANSIBLE_DIR: '{{.ANSIBLE_DIR}}'
 
   server:
-    desc: Provision server node (common + k3s + wireguard)
+    desc: Provision server node (common + wireguard + k3s)
     preconditions:
       - sh: test -f "{{.ANSIBLE_INVENTORY}}"
         msg: "{{.ANSIBLE_INVENTORY}} not found — copy ansible/inventory.example.yml there, or run: task provision:inventory"

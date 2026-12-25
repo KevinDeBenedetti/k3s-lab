@@ -4,7 +4,7 @@
 # the end of the play, after the installer's own restart — a second stop.
 
 # Role-qualified on 2026-08-18. `Reload UFW` was defined under that exact name by
-# k3s_server, k3s_agent AND wireguard, and k3s_server + wireguard are applied in
+# k3s_server, k3s_agent AND wireguard, and k3s_server + wireguard were applied in
 # the SAME play (site.yml, k3s-server.yml). Ansible does not merge same-named
 # handlers, so one definition silently shadowed the other; it happened to be
 # harmless only because the three bodies were byte-identical. Qualifying the name

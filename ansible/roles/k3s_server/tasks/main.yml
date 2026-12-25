@@ -258,13 +258,18 @@
     - not (k3s_server_install_needed | default(false) | bool)
   tags: [kubelet-config, api-access]
 
-- name: Wait for k3s to be ready
-  ansible.builtin.command: k3s kubectl get nodes
-  register: k3s_nodes
-  retries: 30
+# Not `kubectl get nodes`: it exits 0 between two crashes of a k3s that restarts
+# in a loop, with no node, or with one still Ready from before the restart. See
+# files/k3s-node-ready.sh and tests/bats/k3s-node-ready.bats.
+- name: Wait for the node to be Ready
+  ansible.builtin.script:
+    cmd: "k3s-node-ready.sh {{ '--no-cni' if k3s_flannel_backend == 'none' else '' }}"
+  register: k3s_node_ready
+  retries: 60
   delay: 5
-  until: k3s_nodes.rc == 0
+  until: k3s_node_ready.rc == 0
   changed_when: false
+  when: not ansible_check_mode
   tags: [kubelet-config, api-access]
 
 # The proof that graceful shutdown is armed: the kubelet's delay lock, taken by

@@ -38,9 +38,14 @@ ansible-playbook -i inventory/hosts.yml kevindebenedetti.k3s_lab.site
 Roles: `common`, `k3s_server`, `k3s_agent`, `wireguard`, `ufw_enable`, usable
 from your own playbooks as `kevindebenedetti.k3s_lab.<role>`.
 
+In a playbook of your own, whatever k3s needs to start has to come before
+`k3s_server`, which waits for its node to be `Ready`. When `k3s_node_ip` or
+`k3s_flannel_iface` points to the tunnel, that includes `wireguard`, in a play of
+its own as in `site`.
+
 Required in the inventory: `k3s_version` (an exact release such as
-`v1.37.4+k3s1`). The roles ship no default for it. Inventory groups are
-`k3s_servers` (one host) and `k3s_agents`.
+`v1.37.4+k3s1`, from v1.33 on). The roles ship no default for it. Inventory
+groups are `k3s_servers` (one host) and `k3s_agents`.
 
 The kubeconfig fetched by `site` is written to `./kubeconfig.yaml` in the
 directory you run `ansible-playbook` from (`k3s_kubeconfig_dest` to change it,
