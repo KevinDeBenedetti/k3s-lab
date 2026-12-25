@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.7](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.6...v0.27.7) (2026-12-25)
+
+
+### Bug Fixes
+
+* **ansible:** refresh the k3s installer checksum ([4a52bff](https://github.com/KevinDeBenedetti/k3s-lab/commit/4a52bffac4f3eb1dd4a86d904c38aa63c89c667e)), closes [#207](https://github.com/KevinDeBenedetti/k3s-lab/issues/207)
+* **ansible:** wait for the node to be Ready, not for the API server to answer ([42dd8be](https://github.com/KevinDeBenedetti/k3s-lab/commit/42dd8becf2ba25a30e9ea6461266fc7674eb4145)), closes [#199](https://github.com/KevinDeBenedetti/k3s-lab/issues/199)
+
 ## [0.27.6](https://github.com/KevinDeBenedetti/k3s-lab/compare/v0.27.5...v0.27.6) (2026-12-23)
 
 
