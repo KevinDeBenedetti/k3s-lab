@@ -160,13 +160,14 @@ in `ansible/inventory/group_vars/all.yml`, or pass them at call time with
 
 | Variable                  | Default | Description |
 | ------------------------- | ------- | ----------- |
-| `k3s_version`             | *none, required* | Exact k3s release, e.g. `v1.37.4+k3s1`. Shared by server and agents. The roles fail fast when it is missing, so a stale default can never downgrade a node |
+| `k3s_version`             | *none, required* | Exact k3s release, e.g. `v1.37.4+k3s1`, from v1.33 on. Shared by server and agents. The roles fail fast when it is missing, so a stale default can never downgrade a node |
 | `k3s_node_ip`             | default IPv4 | Per host: the address k3s uses between nodes. When set on the server, agents join on it |
 | `k3s_server_join_address` | — | Set on the server host to override the address agents join on (a tunnel IP, a VIP). Wins over `k3s_node_ip`; `ansible_host` is the last resort |
 | `k3s_kubeconfig_dest`     | `./kubeconfig.yaml` | Where `site.yml` writes the kubeconfig, relative to the directory `ansible-playbook` runs from |
 | `k3s_kubeconfig_fetch`    | `true` | `false` skips writing the kubeconfig locally |
 | `k3s_advertise_address`   | — | Server only: address the API server advertises (k3s default: the node IP) |
 | `k3s_node_external_ip`    | — | Public address reported on the Node object |
+| `k3s_flannel_backend`     | `vxlan` | Server only: `vxlan`, `wireguard-native`, or `none` for a network plugin of your own. The node cannot be `Ready` before that plugin is installed, so with `none` the playbook only waits for it to report |
 | `k3s_flannel_iface`       | — | Interface flannel binds to, e.g. `wg0` |
 | `k3s_node_labels`         | `[]` | `key=value` labels, applied when the node registers |
 | `k3s_node_taints`         | `[]` | `key=value:Effect` taints, applied when the node registers |

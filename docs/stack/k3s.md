@@ -129,7 +129,8 @@ kernel.keys.root_maxbytes           = 25000000
 
 The server runs with `--protect-kernel-defaults` (above), so its kubelet does
 not set the last six itself: it refuses to start unless each one has exactly
-this value, and k3s restarts in a loop. `journalctl -u k3s` then shows
+this value, and k3s restarts in a loop. The playbook then stops at
+`Wait for the node to be Ready` and prints k3s's log, which names the value:
 `invalid kernel flag: vm/overcommit_memory, expected value: 1, actual value: 0`.
 
 To change one value of `common_sysctl`, copy the whole dict into your inventory
@@ -178,11 +179,11 @@ task provision:server
 
 This runs the Ansible `k3s-server.yml` playbook which:
 1. Applies common setup (packages, kernel modules, sysctl, UFW)
-2. Installs k3s server with configured flags
-3. Waits for the node to be `Ready`
-4. Reads the node token (used to join agents)
-5. Fetches kubeconfig with public IP replaced
-6. Optionally sets up WireGuard VPN
+2. Optionally sets up WireGuard VPN
+3. Installs k3s server with configured flags
+4. Waits for the node to be `Ready` (with `k3s_flannel_backend: none`, to report)
+5. Reads the node token (used to join agents)
+6. Fetches kubeconfig with public IP replaced
 
 ### 2. Bootstrap agent
 

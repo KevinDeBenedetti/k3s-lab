@@ -7,12 +7,21 @@
   roles:
     - common
 
+# Before k3s, which may need the tunnel to start: k3s_node_ip and
+# k3s_flannel_iface can point to it. In a play of its own, because its handler
+# restarts the tunnel at the end of the play: on a first install, that would take
+# flannel's interface down under the k3s just installed.
+- name: Set up WireGuard
+  hosts: k3s_servers
+  become: true
+  roles:
+    - wireguard
+
 - name: Install k3s server
   hosts: k3s_servers
   become: true
   roles:
     - k3s_server
-    - wireguard
 
 # Must stay the LAST play: the firewall comes up only once every role has
 # registered its rules. See roles/ufw_enable/tasks/main.yml.

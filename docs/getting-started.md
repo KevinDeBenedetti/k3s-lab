@@ -87,8 +87,8 @@ task kubeconfig:fetch      # merge the kubeconfig into ~/.kube/config as `k3s-la
 
 This runs Ansible to configure all nodes:
 1. **Common setup** — packages, kernel modules, sysctl, UFW, swap disabled
-2. **k3s server** — installs k3s with Flannel VXLAN, disables Traefik/servicelb
-3. **WireGuard** — optional VPN (if `wireguard_enabled: true` in group_vars)
+2. **WireGuard** — optional VPN (if `wireguard_enabled: true` in group_vars)
+3. **k3s server** — installs k3s with Flannel VXLAN, disables Traefik/servicelb
 4. **k3s agents** — joins agent nodes to the cluster
 5. **Kubeconfig** — written to `./kubeconfig.yaml` as k3s generates it (context
    `default`). `task kubeconfig:fetch` is what merges it into `~/.kube/config`
@@ -98,7 +98,7 @@ This runs Ansible to configure all nodes:
 ### Option B: Step by step
 
 ```bash
-task provision:server      # Common + k3s server + WireGuard
+task provision:server      # Common + WireGuard + k3s server
 task provision:agents      # Join agent nodes
 task kubeconfig:fetch      # Merge kubeconfig locally
 ```

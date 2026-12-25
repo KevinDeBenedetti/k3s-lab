@@ -34,9 +34,10 @@ ansible-galaxy collection install -r ansible/requirements.yml
 ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook -i ansible/inventory/hosts.yml ansible/playbooks/site.yml
 ```
 
-`site.yml` runs `common` on every node, `k3s_server` (+ `wireguard` if enabled)
-on the server, `k3s_agent` on the agents, and turns the firewall on last. It
-writes the kubeconfig to `./kubeconfig.yaml` in the directory you run it from.
+`site.yml` runs `common` on every node, `wireguard` (if enabled) then
+`k3s_server` on the server, `k3s_agent` on the agents, and turns the firewall on
+last. It writes the kubeconfig to `./kubeconfig.yaml` in the directory you run it
+from.
 
 ### From your own config repo
 

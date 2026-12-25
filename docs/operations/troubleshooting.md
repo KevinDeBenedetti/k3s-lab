@@ -6,6 +6,21 @@ Common issues and how to resolve them.
 
 ## k3s
 
+### The playbook stops at "Wait for the node to be Ready"
+
+After k3s starts, the server role checks the node every 5 seconds, 60 times at
+most, until it is `Ready`, as reported by a k3s that has stayed up for 30 seconds:
+a status left from before a restart does not count. When it gives up, the failure
+says what is missing and how often k3s restarted, and shows the end of k3s's log.
+In a restart loop that is the log before the last stop, so the cause is in its
+last lines.
+
+Fix the cause and run the playbook again. The log is only easy to read when
+Ansible prints results as YAML, which `ansible/ansible.cfg` asks for: in a config
+repository of your own, set `callback_result_format = yaml` under `[defaults]`.
+
+---
+
 ### Node is NotReady
 
 ```bash
