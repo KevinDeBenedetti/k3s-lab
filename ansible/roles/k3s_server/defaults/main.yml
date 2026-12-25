@@ -21,6 +21,9 @@
 #              (2977c525a2e7 "Restore Flatcar detection in install script (#14552)",
 #               2026-09-03, 38693 bytes, was never pinned)
 #   2026-12-18 — 38722 — 2b723db54007 "Fix bashisms in install.sh"
+#              (66e922cc30d7 "install.sh: Label the k3s binary when the SELinux RPM step is skipped",
+#               2026-12-21, 39081 bytes, was never pinned)
+#   2026-12-25 — 39736 — 9c065849737a "Warn when secrets are passed as install script arguments"
 #
 # ⚠️ This pins the *installer script*, which upstream revises independently of
 # k3s releases — not the k3s version (that is `k3s_version`). When Rancher edits
@@ -28,7 +31,7 @@
 # pin working, not a bug. Re-run the command above, read the upstream diff
 # (`install.sh` history of k3s-io/k3s), add a line to the history and update the
 # digest — here and in roles/k3s_agent/defaults/main.yml, which must match.
-k3s_installer_checksum: "sha256:c2a2643dd7c259121a876d16538844c60928de3d38ae98f22f7b95a7ffcfab9d"
+k3s_installer_checksum: "sha256:458e9226b72420fb539266cb4bed47f1c8f2d0332ce17da5aff4811ba4bd6985"
 
 # Networking
 k3s_pod_cidr: "10.42.0.0/16"
